@@ -7,7 +7,7 @@ WORKDIR /app
 COPY .env /app/.env
 
 # 复制打包好的可执行 JAR 到容器中
-COPY build/libs/ktor-physicists-card-server-all.jar /app/app.jar
+COPY build/libs/ktor-sample-all.jar /app/app.jar
 
 # 暴露端口（容器外可访问）
 EXPOSE 8080

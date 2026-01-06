@@ -1,24 +1,32 @@
 package com.example.routes
 
 import com.example.models.transmissionModels.community.communication.SendFriendRequest
+import com.example.routes.utils.WebSocketManager
 import com.example.services.dataAccessServices.common.INotificationService
 import com.example.services.dataAccessServices.community.interfaces.IFriendshipService
 import com.example.services.dataAccessServices.community.interfaces.IMessageService
-import com.example.routes.utils.WebSocketManager
+import io.github.smiley4.ktoropenapi.get
+import io.github.smiley4.ktoropenapi.post
 import io.ktor.http.*
 import io.ktor.server.application.*
 import io.ktor.server.auth.*
 import io.ktor.server.auth.jwt.*
 import io.ktor.server.request.*
 import io.ktor.server.response.*
-import io.github.smiley4.ktoropenapi.get
-import io.github.smiley4.ktoropenapi.post
-import io.github.smiley4.ktorswaggerui.dsl.OpenApiDslMarker
-import io.ktor.server.routing.routing
+import io.ktor.server.routing.*
 import io.ktor.server.websocket.*
 import io.ktor.websocket.*
 
-
+/**
+ * 配置与聊天相关的路由。
+ *
+ * 该函数为应用程序设置了一系列的WebSocket和HTTP路由，用于处理聊天功能，
+ * 包括发送、接受和拒绝好友请求，解除好友关系，获取好友列表和好友请求列表等功能。
+ *
+ * @param messageService 消息服务接口，用于处理消息相关操作。
+ * @param friendshipService 好友服务接口，用于处理好友关系相关操作。
+ * @param notificationService 通知服务接口，用于处理通知相关操作。
+ */
 fun Application.chatRoutes(
     messageService: IMessageService,
     friendshipService: IFriendshipService,
@@ -29,7 +37,12 @@ fun Application.chatRoutes(
     routing {
 
         webSocket("/chat") {
-            val userId = call.parameters["userId"] ?: return@webSocket close(CloseReason(CloseReason.Codes.CANNOT_ACCEPT, "Invalid User ID"))
+            val userId = call.parameters["userId"] ?: return@webSocket close(
+                CloseReason(
+                    CloseReason.Codes.CANNOT_ACCEPT,
+                    "Invalid User ID"
+                )
+            )
 
             // 用户连接，保存会话
             webSocketManager.connect(userId, this)

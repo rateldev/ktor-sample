@@ -1,25 +1,24 @@
 package com.example.routes
 
-import com.example.models.transmissionModels.user.Role
 import com.example.models.transmissionModels.community.interaction.input.PartialUserComment
 import com.example.models.transmissionModels.community.interaction.input.UserCommentRequest
 import com.example.models.transmissionModels.community.post.PartialPost
 import com.example.models.transmissionModels.community.post.UpdatePostRequest
 import com.example.models.transmissionModels.community.post.output.OutputMyPost
+import com.example.models.transmissionModels.user.Role
 import com.example.routes.utils.getAuthenticatedUserId
 import com.example.services.dataAccessServices.community.interfaces.*
+import io.github.smiley4.ktoropenapi.delete
+import io.github.smiley4.ktoropenapi.get
+import io.github.smiley4.ktoropenapi.post
+import io.github.smiley4.ktoropenapi.put
 import io.ktor.http.*
 import io.ktor.server.application.*
 import io.ktor.server.auth.*
 import io.ktor.server.auth.jwt.*
 import io.ktor.server.request.*
 import io.ktor.server.response.*
-import io.github.smiley4.ktoropenapi.get
-import io.github.smiley4.ktoropenapi.post
-import io.github.smiley4.ktoropenapi.put
-import io.github.smiley4.ktoropenapi.delete
-import io.ktor.server.routing.route
-import io.ktor.server.routing.routing
+import io.ktor.server.routing.*
 import kotlinx.serialization.SerializationException
 import java.sql.SQLException
 import java.util.*
@@ -46,7 +45,10 @@ fun Application.communityRoutes(
                     try {
                         call.respond(HttpStatusCode.OK, postService.getAllPosts())
                     } catch (e: Exception) {
-                        call.respond(HttpStatusCode.InternalServerError, "获取所有推送时发生错误: ${e.localizedMessage}")
+                        call.respond(
+                            HttpStatusCode.InternalServerError,
+                            "获取所有推送时发生错误: ${e.localizedMessage}"
+                        )
                     }
                 }
 
@@ -64,7 +66,14 @@ fun Application.communityRoutes(
 
                     try {
                         val post = call.receive<PartialPost>()
-                        postService.createPost(userId, post.title, post.description ,post.contents, post.categories, post.tags)
+                        postService.createPost(
+                            userId,
+                            post.title,
+                            post.description,
+                            post.contents,
+                            post.categories,
+                            post.tags
+                        )
                         call.respond(HttpStatusCode.Created)
                     } catch (e: SerializationException) {
                         call.respond(HttpStatusCode.BadRequest, "JSON 解析错误: ${e.localizedMessage}")
@@ -128,14 +137,17 @@ fun Application.communityRoutes(
                                 call.respond(HttpStatusCode.NotFound, "未找到推送")
                             }
                         } catch (e: Exception) {
-                            call.respond(HttpStatusCode.InternalServerError, "获取推送详情时发生错误: ${e.localizedMessage}")
+                            call.respond(
+                                HttpStatusCode.InternalServerError,
+                                "获取推送详情时发生错误: ${e.localizedMessage}"
+                            )
                         }
                     }
 
                     // 更新特定推送的内容
                     put({
                         summary = "更新指定推送"
-        tags = listOf("Community")
+                        tags = listOf("Community")
                     }) {
 
                         val postId = call.parameters["postId"]?.let { UUID.fromString(it) }
@@ -165,7 +177,10 @@ fun Application.communityRoutes(
                                 call.respond(HttpStatusCode.NotFound, "未找到推送")
                             }
                         } catch (e: Exception) {
-                            call.respond(HttpStatusCode.InternalServerError, "更新推送时发生错误: ${e.localizedMessage}")
+                            call.respond(
+                                HttpStatusCode.InternalServerError,
+                                "更新推送时发生错误: ${e.localizedMessage}"
+                            )
                         }
                     }
 
@@ -209,7 +224,7 @@ fun Application.communityRoutes(
                     // 点赞特定推送
                     post("/like", {
                         summary = "点赞推送"
-        tags = listOf("Community")
+                        tags = listOf("Community")
                     }) {
                         val postId = call.parameters["postId"]?.let { UUID.fromString(it) }
                             ?: return@post call.respond(HttpStatusCode.BadRequest, "无效的推送ID")
@@ -221,7 +236,10 @@ fun Application.communityRoutes(
                                 // 更新统计信息
                                 postStatService.incrementLikes(postId)
                                 val updatedStats = postStatService.getPostStats(postId)
-                                call.respond(HttpStatusCode.Created, updatedStats ?: "点赞成功，但无法获取更新后的统计信息")
+                                call.respond(
+                                    HttpStatusCode.Created,
+                                    updatedStats ?: "点赞成功，但无法获取更新后的统计信息"
+                                )
                             } else {
                                 call.respond(HttpStatusCode.Conflict, "用户已经点赞")
                             }
@@ -231,7 +249,10 @@ fun Application.communityRoutes(
                     }
 
                     // 取消点赞特定推送
-                    delete("/unlike") {
+                    delete("/unlike", {
+                        summary = "取消点赞推送"
+                        tags = listOf("Community")
+                    }) {
                         val postId = call.parameters["postId"]?.let { UUID.fromString(it) }
                             ?: return@delete call.respond(HttpStatusCode.BadRequest, "无效的推送ID")
 
@@ -246,12 +267,18 @@ fun Application.communityRoutes(
                                 call.respond(HttpStatusCode.NotFound, "未找到点赞记录")
                             }
                         } catch (e: Exception) {
-                            call.respond(HttpStatusCode.InternalServerError, "取消点赞时发生错误: ${e.localizedMessage}")
+                            call.respond(
+                                HttpStatusCode.InternalServerError,
+                                "取消点赞时发生错误: ${e.localizedMessage}"
+                            )
                         }
                     }
 
                     // 收藏特定推送
-                    post("/favorite") {
+                    post("/favorite", {
+                        summary = "收藏推送"
+                        tags = listOf("Community")
+                    }) {
                         val postId = call.parameters["postId"]?.let { UUID.fromString(it) }
                             ?: return@post call.respond(HttpStatusCode.BadRequest, "无效的推送ID")
 
@@ -263,7 +290,10 @@ fun Application.communityRoutes(
                                 // 更新统计信息
                                 postStatService.incrementFavorites(postId)
                                 val updatedStats = postStatService.getPostStats(postId)
-                                call.respond(HttpStatusCode.Created, updatedStats ?: "收藏成功，但无法获取更新后的统计信息")
+                                call.respond(
+                                    HttpStatusCode.Created,
+                                    updatedStats ?: "收藏成功，但无法获取更新后的统计信息"
+                                )
                             } else {
                                 call.respond(HttpStatusCode.Conflict, "用户已经收藏")
                             }
@@ -288,7 +318,10 @@ fun Application.communityRoutes(
                                 call.respond(HttpStatusCode.NotFound, "未找到收藏记录")
                             }
                         } catch (e: Exception) {
-                            call.respond(HttpStatusCode.InternalServerError, "取消收藏时发生错误: ${e.localizedMessage}")
+                            call.respond(
+                                HttpStatusCode.InternalServerError,
+                                "取消收藏时发生错误: ${e.localizedMessage}"
+                            )
                         }
                     }
 
@@ -307,7 +340,10 @@ fun Application.communityRoutes(
                                 call.respond(HttpStatusCode.NotFound, "未找到统计信息")
                             }
                         } catch (e: Exception) {
-                            call.respond(HttpStatusCode.InternalServerError, "获取推送统计信息时发生错误: ${e.localizedMessage}")
+                            call.respond(
+                                HttpStatusCode.InternalServerError,
+                                "获取推送统计信息时发生错误: ${e.localizedMessage}"
+                            )
                         }
                     }
 
@@ -349,7 +385,10 @@ fun Application.communityRoutes(
                                     call.respond(HttpStatusCode.InternalServerError, "评论添加失败")
                                 }
                             } catch (e: Exception) {
-                                call.respond(HttpStatusCode.InternalServerError, "发表评论时发生错误: ${e.localizedMessage}")
+                                call.respond(
+                                    HttpStatusCode.InternalServerError,
+                                    "发表评论时发生错误: ${e.localizedMessage}"
+                                )
                             }
                         }
 
@@ -389,7 +428,10 @@ fun Application.communityRoutes(
                                         call.respond(HttpStatusCode.Forbidden, "此评论不存在")
                                     }
                                 } catch (e: Exception) {
-                                    call.respond(HttpStatusCode.InternalServerError, "删除评论时发生错误: ${e.localizedMessage}")
+                                    call.respond(
+                                        HttpStatusCode.InternalServerError,
+                                        "删除评论时发生错误: ${e.localizedMessage}"
+                                    )
                                 }
                             }
 

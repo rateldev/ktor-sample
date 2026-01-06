@@ -1,5 +1,10 @@
 package com.example.models.databaseTableModels.auth.authToken
 
+import com.example.models.databaseTableModels.auth.authToken.RefreshTokens.expiryDate
+import com.example.models.databaseTableModels.auth.authToken.RefreshTokens.issuedAt
+import com.example.models.databaseTableModels.auth.authToken.RefreshTokens.token
+import com.example.models.databaseTableModels.auth.authToken.RefreshTokens.tokenId
+import com.example.models.databaseTableModels.auth.authToken.RefreshTokens.userId
 import com.example.models.databaseTableModels.common.Users
 import org.jetbrains.exposed.sql.Table
 import org.jetbrains.exposed.sql.javatime.datetime
