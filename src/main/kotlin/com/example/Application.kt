@@ -4,6 +4,7 @@ import IRefreshTokenRepository
 import IUserRepository
 import RefreshTokenRepository
 import com.example.pluginsConfigure.*
+import com.example.pluginsConfigure.configureApiDocs
 import com.example.repositories.auth.UserRepository
 import com.example.repositories.auth.VerificationCodeRepository
 import com.example.repositories.auth.interfaces.IVerificationCodeRepository
@@ -37,7 +38,6 @@ import com.example.utils.database.DatabaseConfig
 import com.example.utils.database.DatabaseTables
 import com.example.utils.etc.DotenvLoader
 import com.example.utils.etc.Env
-import configureApiDocs
 import io.ktor.http.*
 import io.ktor.server.application.*
 import io.ktor.server.plugins.cors.routing.*
@@ -100,7 +100,7 @@ fun Application.module() {
 
     val jwtSecret = Env.get("JWT_SECRET")
     val jwtIssuer = Env.get("JWT_ISSUER")
-    // val jwtRealm = Env.get("JWT_REALM")
+    val jwtRealm = Env.get("JWT_REALM")
     val accessTokenValidityMs = Env.getLong("JWT_ACCESS_TOKEN_VALIDITY_MS")
     val refreshTokenValidityMs = Env.getLong("JWT_REFRESH_TOKEN_VALIDITY_MS")
 

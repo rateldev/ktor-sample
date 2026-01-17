@@ -27,11 +27,11 @@ fun Application.configureSocialAuth(authService: IAuthService) {
     val algorithm = Algorithm.HMAC256(jwtSecret)
 
     // 先读出来，避免在深层 lambda 里再去找隐式 receiver
-    val wechatClientId     = Env.get("WECHAT_CLIENT_ID")
+    val wechatClientId = Env.get("WECHAT_CLIENT_ID")
     val wechatClientSecret = Env.get("WECHAT_CLIENT_SECRET")
-    val qqClientId         = Env.get("QQ_CLIENT_ID")
-    val qqClientSecret     = Env.get("QQ_CLIENT_SECRET")
-    val douyinClientKey    = Env.get("DOUYIN_CLIENT_ID")
+    val qqClientId = Env.get("QQ_CLIENT_ID")
+    val qqClientSecret = Env.get("QQ_CLIENT_SECRET")
+    val douyinClientKey = Env.get("DOUYIN_CLIENT_ID")
     val douyinClientSecret = Env.get("DOUYIN_CLIENT_SECRET")
 
 
@@ -40,19 +40,19 @@ fun Application.configureSocialAuth(authService: IAuthService) {
         // 1) 微信扫码登录
         oauth("wechat") {
             client = cioClient
-            urlProvider    = { redirectUrl("/auth/wechat/callback") }
+            urlProvider = { redirectUrl("/auth/wechat/callback") }
             providerLookup = {
                 OAuthServerSettings.OAuth2ServerSettings(
-                    name            = "wechat",
-                    authorizeUrl    = "https://open.weixin.qq.com/connect/qrconnect",
-                    accessTokenUrl  = "https://api.weixin.qq.com/sns/oauth2/access_token",
-                    clientId        = wechatClientId,
-                    clientSecret    = wechatClientSecret,
-                    defaultScopes   = listOf("snsapi_login"),
-                    requestMethod   = HttpMethod.Get,
+                    name = "wechat",
+                    authorizeUrl = "https://open.weixin.qq.com/connect/qrconnect",
+                    accessTokenUrl = "https://api.weixin.qq.com/sns/oauth2/access_token",
+                    clientId = wechatClientId,
+                    clientSecret = wechatClientSecret,
+                    defaultScopes = listOf("snsapi_login"),
+                    requestMethod = HttpMethod.Get,
                     extraAuthParameters = listOf(
-                        "appid"          to wechatClientId,
-                        "response_type"  to "code"
+                        "appid" to wechatClientId,
+                        "response_type" to "code"
                     )
                 )
             }
@@ -61,16 +61,16 @@ fun Application.configureSocialAuth(authService: IAuthService) {
         // 2) QQ 登录
         oauth("qq") {
             client = cioClient
-            urlProvider    = { redirectUrl("/auth/qq/callback") }
+            urlProvider = { redirectUrl("/auth/qq/callback") }
             providerLookup = {
                 OAuthServerSettings.OAuth2ServerSettings(
-                    name           = "qq",
-                    authorizeUrl   = "https://graph.qq.com/oauth2.0/authorize",
+                    name = "qq",
+                    authorizeUrl = "https://graph.qq.com/oauth2.0/authorize",
                     accessTokenUrl = "https://graph.qq.com/oauth2.0/token",
-                    clientId       = qqClientId,
-                    clientSecret   = qqClientSecret,
-                    defaultScopes  = listOf("get_user_info"),
-                    requestMethod  = HttpMethod.Get
+                    clientId = qqClientId,
+                    clientSecret = qqClientSecret,
+                    defaultScopes = listOf("get_user_info"),
+                    requestMethod = HttpMethod.Get
                 )
             }
         }
@@ -78,16 +78,16 @@ fun Application.configureSocialAuth(authService: IAuthService) {
         // 3) 抖音(Douyin) 登录
         oauth("douyin") {
             client = cioClient
-            urlProvider    = { redirectUrl("/auth/douyin/callback") }
+            urlProvider = { redirectUrl("/auth/douyin/callback") }
             providerLookup = {
                 OAuthServerSettings.OAuth2ServerSettings(
-                    name           = "douyin",
-                    authorizeUrl   = "https://open.douyin.com/platform/oauth/connect",
+                    name = "douyin",
+                    authorizeUrl = "https://open.douyin.com/platform/oauth/connect",
                     accessTokenUrl = "https://open.douyin.com/oauth/access_token",
-                    clientId       = douyinClientKey,
-                    clientSecret   = douyinClientSecret,
-                    defaultScopes  = listOf("user_info"),
-                    requestMethod  = HttpMethod.Post,
+                    clientId = douyinClientKey,
+                    clientSecret = douyinClientSecret,
+                    defaultScopes = listOf("user_info"),
+                    requestMethod = HttpMethod.Post,
                     extraAuthParameters = listOf("response_type" to "code")
                 )
             }
@@ -122,9 +122,9 @@ fun Application.configureSocialAuth(authService: IAuthService) {
 
     routing {
         // 发起授权
-        authenticate("wechat") { get("/auth/wechat")  { /* 自动重定向 */ } }
-        authenticate("qq")     { get("/auth/qq")      { } }
-        authenticate("douyin") { get("/auth/douyin")  { } }
+        authenticate("wechat") { get("/auth/wechat") { /* 自动重定向 */ } }
+        authenticate("qq") { get("/auth/qq") { } }
+        authenticate("douyin") { get("/auth/douyin") { } }
 
         // 回调：微信
         get("/auth/wechat/callback") {
@@ -134,7 +134,7 @@ fun Application.configureSocialAuth(authService: IAuthService) {
                 ?: return@get call.respond(HttpStatusCode.BadRequest, "缺失 openid")
             val userInfoJson: String = cioClient.get("https://api.weixin.qq.com/sns/userinfo") {
                 parameter("access_token", creds.accessToken)
-                parameter("openid",        openid)
+                parameter("openid", openid)
             }.bodyAsText()
             val token = authService.loginOrRegisterSocial("wechat", openid, userInfoJson)
             call.respond(mapOf("token" to token))
@@ -187,8 +187,8 @@ private fun ApplicationCall.redirectUrl(path: String): String {
         protocol = URLProtocol.createOrDefault(cp.scheme)
 
         // 用 “对外” 的 host:port
-        host     = cp.serverHost   // 旧版 `host` 被弃用 → serverHost
-        port     = cp.serverPort   // 旧版 `port` 被弃用 → serverPort
+        host = cp.serverHost   // 旧版 `host` 被弃用 → serverHost
+        port = cp.serverPort   // 旧版 `port` 被弃用 → serverPort
 
         // 或者固定某个域名： host = "api.example.com"
         encodedPath = path          // 比如 "/auth/wechat/callback"

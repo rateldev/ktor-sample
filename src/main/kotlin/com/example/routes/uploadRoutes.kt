@@ -43,9 +43,11 @@ fun Application.uploadRoutes(uploadService: UploadService) {
                         is PartData.FileItem -> {
                             uploadResult = uploadService.saveFile(part, attachmentUploadDir)
                         }
+
                         is PartData.FormItem -> {
                             // 可根据需求解析其它表单字段，如 attachmentName 等
                         }
+
                         else -> Unit
                     }
                     part.dispose()
@@ -72,11 +74,13 @@ fun Application.uploadRoutes(uploadService: UploadService) {
                         is PartData.FileItem -> {
                             uploadResult = uploadService.saveFile(part, communityUploadDir)
                         }
+
                         is PartData.FormItem -> {
                             if (part.name == "mediaType") {
                                 mediaType = AttachmentType.fromString(part.value)
                             }
                         }
+
                         else -> Unit
                     }
                     part.dispose()

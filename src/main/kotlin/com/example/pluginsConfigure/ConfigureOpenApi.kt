@@ -1,3 +1,5 @@
+package com.example.pluginsConfigure
+
 import io.github.smiley4.ktoropenapi.OpenApi
 import io.github.smiley4.ktoropenapi.openApi
 import io.github.smiley4.ktorswaggerui.routing.swaggerUI
