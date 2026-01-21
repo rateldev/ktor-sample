@@ -1,6 +1,6 @@
 package com.example.services.dataAccessServices.collection
 
-import IUserRepository
+import com.example.repositories.auth.interfaces.IUserRepository
 import com.example.models.transmissionModels.user.User
 import com.example.models.transmissionModels.collection.attachment.Attachment
 import com.example.models.transmissionModels.collection.attachment.AttachmentType

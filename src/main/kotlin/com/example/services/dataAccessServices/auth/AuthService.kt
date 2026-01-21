@@ -1,6 +1,6 @@
 package com.example.services.dataAccessServices.auth
 
-import IUserRepository
+import com.example.repositories.auth.interfaces.IUserRepository
 import at.favre.lib.crypto.bcrypt.BCrypt
 import com.example.models.transmissionModels.auth.requests.*
 import com.example.models.transmissionModels.auth.responses.LoginResponse

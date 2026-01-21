@@ -1,7 +1,7 @@
 package com.example
 
 import IRefreshTokenRepository
-import IUserRepository
+import com.example.repositories.auth.interfaces.IUserRepository
 import RefreshTokenRepository
 import com.example.pluginsConfigure.*
 import com.example.pluginsConfigure.configureApiDocs

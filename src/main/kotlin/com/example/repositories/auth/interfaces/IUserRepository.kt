@@ -1,3 +1,5 @@
+package com.example.repositories.auth.interfaces
+
 import com.example.models.transmissionModels.user.Role
 import com.example.models.transmissionModels.user.User
 

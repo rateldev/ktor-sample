@@ -1,6 +1,6 @@
 package com.example.repositories.auth
 
-import IUserRepository
+import com.example.repositories.auth.interfaces.IUserRepository
 import com.example.models.databaseTableModels.auth.authToken.RefreshTokens
 import com.example.models.databaseTableModels.common.SocialLogins
 import com.example.models.databaseTableModels.common.Users

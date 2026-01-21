@@ -1,6 +1,6 @@
 package com.example.services.dataAccessServices.auth
 
-import IUserRepository
+import com.example.repositories.auth.interfaces.IUserRepository
 import com.example.models.transmissionModels.auth.requests.UserInfoUpdateRequest
 import com.example.models.transmissionModels.user.User
 import com.example.services.dataAccessServices.auth.interfaces.IUserService

@@ -1,7 +1,7 @@
 package com.example.services.dataAccessServices.auth
 
 import IRefreshTokenRepository
-import IUserRepository
+import com.example.repositories.auth.interfaces.IUserRepository
 import com.auth0.jwt.JWT
 import com.auth0.jwt.algorithms.Algorithm
 import com.auth0.jwt.exceptions.JWTVerificationException
