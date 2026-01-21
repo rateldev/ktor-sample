@@ -39,6 +39,14 @@ interface IAuthService {
      * @return 登录响应对象，包含登录成功与否的信息和JWT令牌
      */
     fun loginWithVerificationCode(identifier: String): LoginResponse
+
+    /**
+     * 验证提供的验证码是否有效，并将其标记为已使用。
+     *
+     * @param identifier 用户的邮箱或手机，用于识别用户。
+     * @param code 待验证的验证码。
+     * @return 如果验证码有效且成功标记为已使用则返回 true，否则返回 false。
+     */
     fun verifyAndMarkCodeAsUsed(identifier: String, code: String): Boolean
 
     /**
