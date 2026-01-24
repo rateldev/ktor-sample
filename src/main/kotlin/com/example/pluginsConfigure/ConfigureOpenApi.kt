@@ -15,7 +15,7 @@ fun Application.configureApiDocs() {
             description = "用户注册 / 登录 / 身份认证等接口"
         }
         server {
-            url = "http://localhost:8080"
+            url = "https://api.ratelsx.com"
             description = "调试"
         }
     }

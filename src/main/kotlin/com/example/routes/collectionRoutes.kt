@@ -1,30 +1,29 @@
 package com.example.routes
 
-import com.example.models.transmissionModels.user.Role
 import com.example.models.transmissionModels.collection.comment.PartialComment
 import com.example.models.transmissionModels.collection.comment.PartialReply
 import com.example.models.transmissionModels.collection.interaction.RateRequest
 import com.example.models.transmissionModels.collection.review.ReviewActionRequest
 import com.example.models.transmissionModels.collection.work.WorkRequest
 import com.example.models.transmissionModels.collection.work.output.OutputMyWork
+import com.example.models.transmissionModels.user.Role
 import com.example.routes.utils.getAuthenticatedUserId
 import com.example.services.dataAccessServices.auth.interfaces.IUserService
 import com.example.services.dataAccessServices.collection.interfaces.ICommentService
 import com.example.services.dataAccessServices.collection.interfaces.IWorkService
 import com.example.services.dataAccessServices.common.INotificationService
-import io.ktor.http.HttpStatusCode
-import io.ktor.server.application.Application
-import io.ktor.server.auth.authenticate
-import io.ktor.server.request.receive
-import io.ktor.server.response.respond
 import io.github.smiley4.ktoropenapi.delete
 import io.github.smiley4.ktoropenapi.get
 import io.github.smiley4.ktoropenapi.post
 import io.github.smiley4.ktoropenapi.put
-import io.ktor.server.routing.route
-import io.ktor.server.routing.routing
+import io.ktor.http.*
+import io.ktor.server.application.*
+import io.ktor.server.auth.*
+import io.ktor.server.request.*
+import io.ktor.server.response.*
+import io.ktor.server.routing.*
 import kotlinx.serialization.SerializationException
-import java.util.UUID
+import java.util.*
 
 
 fun Application.collectionRoutes(
@@ -56,7 +55,10 @@ fun Application.collectionRoutes(
                             "tag" -> workService.searchWorksByTag(keyword) // 搜索标签
                             "user" -> userService.searchUsersByKeyword(keyword) // 搜索用户
                             else -> {
-                                call.respond(HttpStatusCode.BadRequest, "无效的搜索类型. 请使用 'work', 'tag', or 'user'")
+                                call.respond(
+                                    HttpStatusCode.BadRequest,
+                                    "无效的搜索类型. 请使用 'work', 'tag', or 'user'"
+                                )
                                 return@get
                             }
                         }
@@ -81,7 +83,7 @@ fun Application.collectionRoutes(
                     // 审核作品，批准或拒绝
                     post("/{workId}", {
                         summary = "审核指定作品"
-        tags = listOf("Collection")
+                        tags = listOf("Collection")
                     }) {
 
                         val workId = call.parameters["workId"]?.let { UUID.fromString(it) }
@@ -190,7 +192,10 @@ fun Application.collectionRoutes(
 
                         val type = call.request.queryParameters["type"]
                         if (type.isNullOrBlank() || type !in listOf("liked", "favorited", "published")) {
-                            call.respond(HttpStatusCode.BadRequest, "无效类型. Use 'liked', 'favorited', or 'published'")
+                            call.respond(
+                                HttpStatusCode.BadRequest,
+                                "无效类型. Use 'liked', 'favorited', or 'published'"
+                            )
                             return@get
                         }
 
@@ -211,6 +216,14 @@ fun Application.collectionRoutes(
                     post({
                         summary = "提交作品"
                         tags = listOf("Collection")
+                        request {
+                            body<WorkRequest> {
+                                description = "提交作品"
+                            }
+                        }
+                        response {
+
+                        }
                     }) {
                         // 提取 JWT 中的 authorId
                         val authorId = call.getAuthenticatedUserId(setOf(Role.SUPER_ADMIN, Role.USER))
@@ -276,7 +289,7 @@ fun Application.collectionRoutes(
                         // 更新特定作品
                         put({
                             summary = "更新作品"
-        tags = listOf("Collection")
+                            tags = listOf("Collection")
                         }) {
                             val workId = call.parameters["workId"]?.let { UUID.fromString(it) }
                             if (workId == null) {
@@ -427,7 +440,7 @@ fun Application.collectionRoutes(
 
                         // 分享作品
                         post("/share") {
-                            call.respond(HttpStatusCode.OK,"分享成功（Beta）")
+                            call.respond(HttpStatusCode.OK, "分享成功（Beta）")
                         }
 
                         // 评论
